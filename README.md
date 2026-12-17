@@ -17,7 +17,8 @@ App de seguimiento de actividad de predicación para Testigos de Jehová. Regist
 - Calendario visual mensual
 - Sección de eventos y planificador
 - Importación de backups desde Ministry Assistant (`.mhbackup`)
-- Ajustes: objetivo de horas, gestión de categorías, importar datos
+- Ajustes: objetivo de horas, gestión de categorías, importar datos, cambiar contraseña
+- Recuperación de contraseña por correo (login → «¿Olvidaste tu contraseña?» → `/restablecer`)
 
 ## Desarrollo local
 
@@ -50,6 +51,23 @@ Cubren la lógica de negocio crítica en `src/lib/utils/`:
 
 GitHub Actions (`.github/workflows/ci.yml`) ejecuta en cada PR y push a `master`:
 lint, typecheck, tests (con `TZ=Europe/Madrid`) y build.
+
+## Autenticación (Supabase)
+
+Todos los correos de auth (confirmación de alta, recuperación de contraseña) aterrizan en
+`/auth/callback`, que acepta `?code=` (PKCE, plantillas por defecto) o `?token_hash=&type=`.
+
+En **Authentication → URL Configuration**:
+
+- **Site URL**: el dominio de producción.
+- **Redirect URLs**: añadir `https://<dominio>/**` (y `http://localhost:3000/**` para desarrollo).
+  Sin esto, Supabase ignora el `redirectTo` (lleva `?next=…`) y el enlace acaba en la Site URL
+  sin canjear el código.
+
+Opcional, para que el enlace de recuperación funcione aunque se abra en otro navegador
+(p. ej. pedido desde la app de pantalla de inicio de iOS y abierto en Safari):
+en **Authentication → Emails → Reset Password**, cambiar el enlace por
+`{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery`.
 
 ## Base de datos
 
